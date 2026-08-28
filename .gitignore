@@ -1,0 +1,17 @@
+# Python / venv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# backend runtime artifacts
+backend/weights/*.pt
+backend/uploads/inputs/*
+backend/uploads/outputs/*
+!backend/uploads/inputs/.gitkeep
+!backend/uploads/outputs/.gitkeep
+backend/events.db
+
+# OS
+.DS_Store
+Thumbs.db

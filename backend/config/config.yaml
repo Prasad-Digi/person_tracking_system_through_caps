@@ -1,0 +1,78 @@
+# =============================================================
+# Cap-Color Person Tracking - Backend Configuration
+# =============================================================
+
+detection:
+  model: "weights/yolov8n.pt"
+  confidence: 0.40
+  iou: 0.5
+  device: "cpu"
+  person_class_id: 0
+  imgsz: 640
+
+tracker:
+  type: "bytetrack.yaml"
+
+video_processing:
+  # Resize width fed to the model. Lower = faster on CPU, less accurate on
+  # small/far people. 0 = keep original resolution.
+  resize_width: 960
+  process_every_n_frames: 1
+
+roi:
+  enabled: true
+  exclude_zones:
+    - name: "glass_panel_reflection"
+      points: [[0, 430], [330, 430], [330, 780], [0, 780]]
+
+cap_colors:
+  beige_khaki:
+    hsv_lower: [8, 40, 100]
+    hsv_upper: [32, 190, 240]
+  white_grey:
+    hsv_lower: [0, 0, 90]
+    hsv_upper: [179, 45, 255]
+  pink:
+    hsv_lower: [150, 60, 120]
+    hsv_upper: [175, 255, 255]
+  blue:
+    hsv_lower: [95, 60, 80]
+    hsv_upper: [130, 255, 255]
+  green_teal:
+    hsv_lower: [45, 40, 80]
+    hsv_upper: [85, 255, 255]
+
+cap_crop_fraction: 0.22
+
+reid:
+  # Cosine similarity threshold to accept a re-entry match (0-1, higher = stricter).
+  # Lowered from 0.72 -> 0.60: cap color already acts as a hard pre-filter
+  # (a beige-cap person is never matched to a white-cap person), so this
+  # score mainly disambiguates within a color - 0.6 tolerates pose/lighting
+  # changes between exit and re-entry without risking cross-color mixups.
+  similarity_threshold: 0.60
+  gallery_ttl_minutes: 30
+  # How many consecutive frames a track can be missing before it's archived
+  # (still tracked, just flagged "lost" for logging - see reid_manager.py).
+  # Raised from 15 -> 45: in a small, busy room people frequently block
+  # each other for under ~2s; 15 frames (~0.6s @ 25fps) was too short and
+  # was contributing to the same real person being logged multiple times.
+  lost_track_grace_frames: 45
+
+live:
+  # Resize width for the live MJPEG feed - keep modest for CPU-only laptops.
+  resize_width: 720
+  jpeg_quality: 75
+  # How many frames to skip running full detection on for live mode
+  # (draws the last known boxes on skipped frames to stay responsive).
+  detect_every_n_frames: 2
+
+display:
+  draw_roi_zones: true
+  box_thickness: 2
+  font_scale: 0.6
+
+storage:
+  uploads_input_dir: "uploads/inputs"
+  uploads_output_dir: "uploads/outputs"
+  database_path: "events.db"

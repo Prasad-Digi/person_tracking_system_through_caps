@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# model weights (auto-downloaded on first run)
+weights/*.pt
+
+# uploaded / generated videos
+uploads/inputs/*
+uploads/outputs/*
+!uploads/inputs/.gitkeep
+!uploads/outputs/.gitkeep
+
+# local sqlite db
+events.db
+
+.DS_Store

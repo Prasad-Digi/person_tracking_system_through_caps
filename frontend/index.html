@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cap-Color Tracking · L2 Wrapping Entrance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Signature: OSD-style status bar, echoing the timestamp burned into the source footage -->
+  <header class="osd-bar">
+    <div class="osd-left">
+      <span id="rec-dot" class="rec-dot"></span>
+      <span class="osd-label">CAP-COLOR TRACKING SYSTEM</span>
+    </div>
+    <div class="osd-center" id="osd-clock">--:--:--</div>
+    <div class="osd-right" id="osd-status">SYSTEM IDLE</div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- Camera-selector tabs, styled like a DVR quad-view switcher -->
+    <nav class="cam-tabs" role="tablist" aria-label="Input source">
+      <button class="cam-tab is-active" data-mode="live" role="tab" aria-selected="true">
+        <span class="cam-tab-index">CAM 01</span>
+        <span class="cam-tab-name">Live Camera</span>
+        <span class="cam-tab-dot" data-dot="live"></span>
+      </button>
+      <button class="cam-tab" data-mode="browse" role="tab" aria-selected="false">
+        <span class="cam-tab-index">CAM 02</span>
+        <span class="cam-tab-name">Browse Video</span>
+        <span class="cam-tab-dot" data-dot="browse"></span>
+      </button>
+      <button class="cam-tab" data-mode="rtsp" role="tab" aria-selected="false">
+        <span class="cam-tab-index">CAM 03</span>
+        <span class="cam-tab-name">RTSP / IP Camera</span>
+        <span class="cam-tab-dot" data-dot="rtsp"></span>
+      </button>
+    </nav>
+
+    <!-- ============================= LIVE CAMERA ============================= -->
+    <section class="panel" id="panel-live" data-panel="live">
+      <div class="panel-toolbar">
+        <div class="toolbar-title">Local webcam feed</div>
+        <div class="toolbar-actions">
+          <button class="btn btn-primary" id="live-start">Start camera</button>
+          <button class="btn btn-ghost" id="live-stop" disabled>Stop</button>
+        </div>
+      </div>
+      <div class="feed-single">
+        <div class="feed-card">
+          <div class="feed-card-label">LIVE — ANNOTATED</div>
+          <div class="feed-frame">
+            <img id="live-img" class="feed-media" alt="Live annotated camera feed" />
+            <div class="feed-placeholder" id="live-placeholder">Camera is off. Press “Start camera” to begin tracking.</div>
+          </div>
+        </div>
+      </div>
+      <div class="manifest" data-manifest="live"></div>
+      <div class="color-summary" data-summary="live"></div>
+    </section>
+
+    <!-- ============================= BROWSE VIDEO ============================= -->
+    <section class="panel is-hidden" id="panel-browse" data-panel="browse">
+      <div class="panel-toolbar">
+        <div class="toolbar-title">Process a recorded clip</div>
+        <div class="toolbar-actions">
+          <label class="file-picker" for="browse-file">
+            <input type="file" id="browse-file" accept="video/*" hidden />
+            <span id="browse-filename">Choose video…</span>
+          </label>
+          <button class="btn btn-primary" id="browse-upload" disabled>Upload &amp; process</button>
+          <button class="btn btn-ghost" id="browse-download" disabled>Download output</button>
+        </div>
+      </div>
+
+      <div class="progress-row is-hidden" id="browse-progress-row">
+        <div class="progress-track"><div class="progress-fill" id="browse-progress-fill"></div></div>
+        <div class="progress-text" id="browse-progress-text">Queued…</div>
+      </div>
+
+      <div class="feed-pair">
+        <div class="feed-card">
+          <div class="feed-card-label">INPUT — ORIGINAL</div>
+          <div class="feed-frame">
+            <video id="browse-input-video" class="feed-media" controls></video>
+            <div class="feed-placeholder" id="browse-input-placeholder">No clip loaded yet.</div>
+          </div>
+        </div>
+        <div class="feed-card">
+          <div class="feed-card-label">OUTPUT — TRACKED</div>
+          <div class="feed-frame">
+            <video id="browse-output-video" class="feed-media" controls></video>
+            <div class="feed-placeholder" id="browse-output-placeholder">Waiting for processing to finish…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="manifest" data-manifest="browse"></div>
+      <div class="color-summary" data-summary="browse"></div>
+    </section>
+
+    <!-- ============================= RTSP / IP CAMERA ============================= -->
+    <section class="panel is-hidden" id="panel-rtsp" data-panel="rtsp">
+      <div class="panel-toolbar">
+        <div class="toolbar-title">Connect to an existing CCTV / IP camera stream</div>
+        <div class="toolbar-actions toolbar-actions-wide">
+          <input type="text" id="rtsp-url" class="text-input" placeholder="rtsp://user:pass@192.168.1.20:554/stream1" />
+          <button class="btn btn-primary" id="rtsp-connect">Connect</button>
+          <button class="btn btn-ghost" id="rtsp-disconnect" disabled>Disconnect</button>
+        </div>
+      </div>
+      <div class="feed-single">
+        <div class="feed-card">
+          <div class="feed-card-label">RTSP — ANNOTATED</div>
+          <div class="feed-frame">
+            <img id="rtsp-img" class="feed-media" alt="RTSP annotated camera feed" />
+            <div class="feed-placeholder" id="rtsp-placeholder">Not connected. Enter a stream URL and press “Connect”.</div>
+          </div>
+        </div>
+      </div>
+      <div class="manifest" data-manifest="rtsp"></div>
+      <div class="color-summary" data-summary="rtsp"></div>
+    </section>
+
+  </main>
+
+  <template id="manifest-template">
+    <div class="manifest-head">
+      <div class="manifest-title">MANIFEST — DETECTED PERSONS</div>
+      <div class="manifest-count"><span data-count>0</span> tracked</div>
+    </div>
+    <table class="manifest-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cap color</th>
+          <th>First seen</th>
+          <th>Last seen</th>
+          <th>Duration</th>
+        </tr>
+      </thead>
+      <tbody data-rows>
+        <tr class="manifest-empty-row"><td colspan="5">No persons detected yet.</td></tr>
+      </tbody>
+    </table>
+  </template>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
